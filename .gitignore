@@ -1,0 +1,9 @@
+/vendor/
+/dist/
+/*.tgz
+/node_modules/
+/examples/react/node_modules/
+/examples/react/dist/
+/examples/react/*.tgz
+
+.playwright-cli/
