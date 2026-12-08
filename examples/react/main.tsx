@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { createRoot } from "react-dom/client"
-import { CasdoorProvider, SignIn, SignUp, UserProfile, type CasdoorConfig } from "@ofnil/casdoor-react"
+import { CasdoorProvider, SignIn, SignUp, UserProfile, type CasdoorConfig, type SignUpFormLayoutProps } from "@ofnil/casdoor-react"
 import "@ofnil/casdoor-react/styles.css"
 
 /** 在宿主的会话接口读取授权地址和已验证的用户编号。 */
@@ -9,6 +9,16 @@ async function host<T>(path: string, signal?: AbortSignal, request?: RequestInit
   const response = await fetch(path, { ...request, signal, credentials: "same-origin" })
   if (!response.ok) throw Error("A current example account session is required.")
   return response.json() as Promise<T>
+}
+
+/** 示例宿主在 Casdoor 注册字段上方呈现自己的表单标题。 */
+function ExampleSignupForm({ items, onSubmit }: SignUpFormLayoutProps) {
+  return (
+    <form className="example-signup" onSubmit={onSubmit}>
+      <h2>Set up your account</h2>
+      {items.map(({ name, content }) => <Fragment key={name}>{content}</Fragment>)}
+    </form>
+  )
 }
 
 /** 示例通过已经打包的 SDK 挂载三个组件。 */
@@ -38,6 +48,7 @@ function App() {
     },
   }))
   const route = location.pathname
+  const search = new URLSearchParams(location.search)
   useEffect(() => {
     if (route === "/profile") void host<{ email: string }>("/host/profile").then((data) => setEmail(data.email)).catch(() => {})
   }, [route])
@@ -45,7 +56,11 @@ function App() {
     <h1>Casdoor React example</h1>
     <CasdoorProvider config={config}>
       {route === "/profile" ? <><p>{email}</p><UserProfile /></>
-        : route === "/sign-up" ? <SignUp invitationCode={new URLSearchParams(location.search).get("invitationCode") ?? undefined} />
+        : route === "/sign-up" ? <SignUp invitationCode={search.get("invitationCode") ?? undefined}
+          form={search.get("layout") === "custom" ? {
+            layout: ExampleSignupForm,
+            styles: ".example-signup { display: grid; gap: 1rem } .example-signup h2 { font-weight: 600 }",
+          } : undefined} />
         : <SignIn />}
     </CasdoorProvider>
   </main>

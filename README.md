@@ -72,6 +72,51 @@ export function AuthScreen({ page, invitationCode }: {
 
 应用可传入 `loading`、`renderError` 和 `className` 来接自己的页面状态与布局。请在一个窗口内挂载当前路由对应的一个 SDK 页面。原生布局使用独立的样式范围，避免改写宿主全局主题。页面打开时读取当前应用设置。应用名称与客户端 ID 可任选其一，也可同时声明。
 
+初始入口加载组件和读取配置时都会沿用 `loading`。它渲染在宿主的页面样式范围内，可以直接用宿主的卡片、颜色和动效。精简资料页读取账号时也沿用这个占位。
+
+### 选择要显示的内容
+
+应用已经有页面背景、语言菜单和页脚时，在 `CasdoorProvider` 的配置中加入 `authCard: {}`。登录和注册只显示认证卡片，卡片里的字段、提示和后续步骤仍由 Casdoor 配置决定。`authCard.heading` 可传品牌名、图标和当前页面标题。
+
+内嵌组件可继承宿主设置的 `--casdoor-primary-hsl`、`--casdoor-foreground-hsl` 和 `--casdoor-input-hsl`。使用 HSL 的三个通道，例如 `252 84% 59%`，组件会为按钮、文字、输入边框和焦点提示使用统一颜色。
+
+`UserProfile` 默认展示完整个人资料。传入 `profileSections` 可按指定顺序组合自助区域。例如：
+
+```tsx
+const embeddedConfig: CasdoorConfig = {
+  ...config,
+  authCard: {},
+  profileSections: ["email", "password", "passkeys", "connectedAccounts"],
+  profileProviderTypes: ["WeChat", "Google"],
+}
+```
+
+可另选 `phone`（更改手机号）、`sessions`（登录设备）和 `consents`（应用授权记录）。`connectedAccounts` 沿用 Casdoor 为当前用户应用提供的绑定操作，`profileProviderTypes` 可缩小显示范围。组织的字段权限和提供商配置仍决定实际可用的操作。精简布局支持添加通行密钥，移除已有密钥可在完整资料页保存。
+
+### 自定义注册流程
+
+`<SignUp />` 默认使用 Casdoor 的单页表单。需要重排字段或分步时，传入 `form={{ layout: MyForm, styles: myStyles }}`。`layout` 是一个 React 组件，`styles` 是随应用构建的可选 CSS 字符串，应用在 SDK 的样式范围内。
+
+```tsx
+import { Fragment } from "react"
+import { SignUp, type SignUpFormLayoutProps } from "@ofnil/casdoor-react"
+
+function MyForm({ items, defaultForm, verifiedContact, onSubmit }: SignUpFormLayoutProps) {
+  if (verifiedContact) return defaultForm
+
+  return (
+    <form onSubmit={onSubmit}>
+      {items.map(({ name, content }) => <Fragment key={name}>{content}</Fragment>)}
+    </form>
+  )
+}
+
+// 放在现有 CasdoorProvider 内。
+<SignUp form={{ layout: MyForm }} />
+```
+
+分步布局可以用 `validateFields(["Email"])` 检查当前步骤。`onSubmit` 始终校验全部注册项，并处理验证码、协议、邀请、验证码防护和授权回调。宿主布局只接收可显示的联系方式，可以按当前配置返回 `defaultForm`。示例应用的 `/sign-up?layout=custom` 演示了自定义布局。
+
 ## 服务端接口
 
 | 阶段 | 宿主负责 | SDK 与 Casdoor 的交接 |

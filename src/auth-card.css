@@ -1,0 +1,104 @@
+.casdoor-auth-card .login-panel {
+  --card-inset: clamp(1.5rem, 5vw, 2.125rem);
+  border-radius: 0.875rem;
+  padding: 1.75rem var(--card-inset) 0;
+  box-shadow: 0 24px 48px -22px #273d684d, 0 2px 8px #23325b0a;
+}
+
+.casdoor-auth-card .login-form {
+  padding-bottom: 1.5rem;
+}
+
+.casdoor-auth-card .login-form:has(.casdoor-card-footer, .login-signup-link:last-child) {
+  padding-bottom: 0;
+}
+
+.casdoor-auth-card .casdoor-card-footer,
+.casdoor-auth-card .login-signup-link:last-child {
+  margin-inline: calc(-1 * var(--card-inset));
+  padding: 0.9rem var(--card-inset);
+  border-top: 1px solid hsl(var(--border));
+  background: hsl(var(--muted) / 0.5);
+  color: hsl(var(--muted-foreground));
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.casdoor-card-footer {
+  margin-top: 1.25rem;
+}
+
+.casdoor-auth-card :is(.casdoor-card-footer, .login-signup-link) a {
+  margin-inline-start: 0.375rem;
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.casdoor-auth-card .login-form button.w-full[type="submit"] {
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+.casdoor-auth-card .signup-email-code button {
+  min-height: 1.75rem;
+}
+
+.casdoor-auth-card .signup-email-code button:disabled {
+  color: hsl(var(--muted-foreground));
+}
+
+.casdoor-auth-card .signin-methods > div {
+  background: transparent;
+  padding-inline: 0;
+}
+
+.casdoor-auth-card .signin-methods [role="tab"] {
+  font-size: 0.8125rem;
+  box-shadow: none;
+}
+
+.casdoor-auth-card .signin-methods [role="tab"][data-state="active"] {
+  color: hsl(var(--primary));
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.casdoor-card-heading {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1.625rem;
+  text-align: center;
+}
+
+.casdoor-card-heading > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.casdoor-card-heading span {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+}
+
+.casdoor-card-heading svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.casdoor-card-heading h1 {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}

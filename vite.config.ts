@@ -13,6 +13,8 @@ export default defineConfig({
       "@": vendor,
       "virtual:casdoor-renderer": local("./src/renderer.tsx"),
       "virtual:casdoor-host": local("./src/browser.ts"),
+      "virtual:casdoor-host-loading": local("./src/host-loading.tsx"),
+      "virtual:casdoor-signup-form": local("./src/signup-form.ts"),
     },
     dedupe: ["react", "react-dom"],
   },
@@ -29,7 +31,7 @@ export default defineConfig({
   }],
   css: {
     postcss: { plugins: [
-      tailwind({ ...upstreamTailwind, content: [vendor + "/**/*.{js,ts,tsx}"] }),
+      tailwind({ ...upstreamTailwind, content: [vendor + "/**/*.{js,ts,tsx}", local("./src/**/*.{ts,tsx}")] }),
       autoprefixer(),
     ] },
   },

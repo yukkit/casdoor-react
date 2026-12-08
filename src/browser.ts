@@ -94,6 +94,21 @@ export function sdkSignInUrl() {
   return new URL(active?.session.config.signInUrl ?? "/", window.location.origin).href
 }
 
+/** 登录卡片的页面装饰由宿主控制，账号资料页继续使用自己的布局。 */
+export function sdkAuthCard() {
+  return active?.session.mode === "profile" ? undefined : active?.session.config.authCard
+}
+
+/** 宿主标题只用于发起登录与注册的页面，避免覆盖找回密码等后续步骤。 */
+export function sdkAuthHeading() {
+  return active?.url.pathname === active?.session.initial.pathname ? sdkAuthCard()?.heading : undefined
+}
+
+/** 只允许宿主替换装饰性的 Text 项，协议、验证码与提交字段仍由 Casdoor 渲染。 */
+export function sdkReplacesAuthItem(name: string) {
+  return /^Text \d+$/.test(name) && sdkAuthHeading()?.replacesTextItem === name
+}
+
 const childRoutes = /^\/(?:forget(?:\/|$)|update-password(?:\/|$)|mfa\/setup(?:\/|$)|consent\/|prompt(?:\/|$)|result(?:\/|$))/
 
 /** 仅接管已知的原生页面，提供商的域和回调仍使用真正的浏览器导航。 */

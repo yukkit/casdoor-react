@@ -1,3 +1,5 @@
+import type { SignUpFormAppearance } from "./signup-form.js"
+
 export type AuthorizationMode = "signIn" | "signUp"
 
 export interface AuthorizationRequest {
@@ -11,6 +13,37 @@ export interface ProfileSession {
   /** 宿主会话关联的 Casdoor 固定用户编号，来自已验证身份。 */
   subject: string
 }
+
+export interface AuthCardAppearance {
+  /** 宿主提供的品牌标题，显示在登录与注册的主表单上方。 */
+  heading?: {
+    /** 接入方在标题上方显示的品牌名。 */
+    brand: string
+    /** 当前入口的本地化标题。 */
+    title: string
+    /** 可选品牌图标，与品牌名成组显示。 */
+    icon?: import("react").ReactNode
+    /** 对应的 Casdoor 装饰性 Text 项，存在时由这个标题替代。 */
+    replacesTextItem?: string
+  }
+  /** 卡片底部切换登录、注册的文案。能否注册仍由 Casdoor 决定。 */
+  accountLink?: {
+    /** 链接前面的问题。 */
+    prompt: string
+    /** 链接显示的动作。 */
+    label: string
+  }
+  /** 同时用于切换条和对应主按钮的方式名称。 */
+  methods?: Partial<Record<"webAuthn" | "faceId", {
+    /** 某种认证方式的短名称。 */
+    label: string
+    /** 发起该认证方式的按钮文本。 */
+    action: string
+  }>>
+}
+
+/** 可独立渲染且能自行提交操作的账号区域。 */
+export type ProfileSection = "email" | "phone" | "password" | "passkeys" | "connectedAccounts" | "sessions" | "consents"
 
 export interface CasdoorConfig {
   /** 同源 Casdoor 挂载址，例如 /identity，可使用绝对地址。 */
@@ -37,6 +70,12 @@ export interface CasdoorConfig {
   onProfileChange?: () => void | Promise<void>
   /** Casdoor 的语言代码，如 en 或 zh。 */
   language?: string
+  /** 由宿主提供页面背景、语言入口和页脚时启用卡片布局。 */
+  authCard?: AuthCardAppearance
+  /** 按顺序选择 UserProfile 的自助功能。省略时展示完整的 Casdoor 资料页。 */
+  profileSections?: readonly ProfileSection[]
+  /** 自助区域允许显示的第三方类型，例如 WeChat、Google。省略时由 Casdoor 决定。 */
+  profileProviderTypes?: readonly string[]
 }
 
 export interface ComponentProps {
@@ -51,6 +90,8 @@ export interface ComponentProps {
 export interface SignUpProps extends ComponentProps {
   /** 由宿主从其邀请入口提供的 Casdoor 邀请码。 */
   invitationCode?: string
+  /** 可选的注册表单布局与宿主样式。 */
+  form?: SignUpFormAppearance
 }
 
 export interface RenderSession {
